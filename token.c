@@ -8,23 +8,6 @@
 
 #define TOKENARRAY_INIT_CAP 32
 
-typedef enum {
-    ONE,
-} TokenType;
-
-typedef struct {
-    FILE *origin;
-    unsigned int pos;
-    unsigned int len;
-    TokenType tokenType;
-} Token;
-
-typedef struct {
-    Token *value;
-    size_t capacity;
-    size_t size;
-} TokenArray;
-
 int Append(TokenArray *p_tokenArray, Token token) {
 
     if (p_tokenArray == NULL) {
