@@ -1,11 +1,12 @@
-# Скомпилированные файлы
 *.exe
 *.out
 *.o
 *.obj
 
-# Папки с результатами компиляции
-/output/
+TODO.md
 
-# Папки IDE
+/output/
+/test/
+/docs/
+
 .vscode/
