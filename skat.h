@@ -63,7 +63,13 @@ typedef enum {
     MULTIPLY,
     DIVIDE,
     POWER,
-    ROOT,
+
+    ASSIGNMENT,
+    PLUS_ASSIGNMENT,
+    MINUS_ASSIGNMENT,
+    DIVIDE_ASSIGNMENT,
+    MULTIPLY_ASSIGNMENT,
+    POWER_ASSIGNMENT,
 
     COLON,
 
@@ -81,15 +87,18 @@ typedef enum {
 typedef struct {
     size_t pos;
     size_t len;
-    int line;
+    unsigned int line;
     TokenType tokenType;
 } Token;
 
 int GetToken(DynamicArray *p_arr, Token *p_token, size_t index);
+Token MakeToken(size_t pos, size_t len, unsigned int line, TokenType tokenType);
 
 /* lexer.c */
 
 #define ERR_LEXER_CANTFSCANFCHAR 401
+
+#define ERR_LEXER_MULTILINE_COMMENT_NOT_CLOSED 402
 
 int SliceToTokens(SourceFile src, DynamicArray *p_tokenArray);
 

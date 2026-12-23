@@ -20,3 +20,14 @@ int GetToken(DynamicArray *p_arr, Token *p_token, size_t index) {
     *p_token = ((Token *)p_arr->value)[index];
     return CODE_OK;
 }
+
+Token MakeToken(size_t pos, size_t len, unsigned int line, TokenType tokenType) {
+
+  Token token = {
+    pos,
+    len,
+    line,
+    tokenType
+  };  
+  return token;
+}
