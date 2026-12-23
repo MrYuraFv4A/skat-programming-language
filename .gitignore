@@ -2,8 +2,10 @@
 *.out
 *.o
 *.obj
+*.cmd
 
 TODO.md
+.gitignore
 
 /output/
 /test/

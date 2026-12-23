@@ -1,3 +1,6 @@
-main {
+connect bassic /* bass - это окунь */
+
+main : i32 {
     $Echo "hello world"
+    return 0
 }

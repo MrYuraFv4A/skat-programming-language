@@ -10,9 +10,23 @@
 /* main.c */
 
 #define ERR_MAIN_INVARGC 101
-#define ERR_MAIN_FAILEDFOPEN_FR 102
 
-/* DynamicArray.c */
+/* source_file.c */
+
+typedef struct {
+    char* data;
+    size_t len;
+    char* path;
+} SourceFile;
+
+#define ERR_SRC_FAILEDFOPEN_FR 201
+#define ERR_SRC_MEMORY_ALLOCATION 202
+#define ERR_SRC_FREAD 203
+
+int SourceFileLoad(SourceFile *p_src, const char *path);
+int SourceFileFree(SourceFile *p_src);
+
+/* dynamic_array.c */
 
 typedef struct {
     void *value;
@@ -21,6 +35,8 @@ typedef struct {
     size_t size;
 } DynamicArray;
 
+int DynamicArrayArrNullCheck(DynamicArray *p_arr);
+
 int Append(DynamicArray *p_arr, void *el);
 int DynamicArrayConstruct(DynamicArray *p_arr, size_t elemSize);
 int DynamicArrayDeconstruct(DynamicArray *p_arr);
@@ -28,11 +44,11 @@ int TestDynamicArray(void);
 
 /* Token.c */
 
-#define ERR_DYNAMICARRAY_MEMORY_ALLOCION 201
-#define ERR_DYNAMICARRAY_INVCAP 202
-#define ERR_DYNAMICARRAY_INVPTR 203
-#define ERR_DYNAMICARRAY_CAPOVERFLOW 204
-#define ERR_DYNAMICARRAY_INVELEMSIZE 205
+#define ERR_DYNAMICARRAY_MEMORY_ALLOCION 301
+#define ERR_DYNAMICARRAY_INVCAP 302
+#define ERR_DYNAMICARRAY_INVPTR 303
+#define ERR_DYNAMICARRAY_CAPOVERFLOW 304
+#define ERR_DYNAMICARRAY_INVELEMSIZE 305
 
 typedef enum {
     ID,
@@ -63,9 +79,9 @@ typedef enum {
 } TokenType;
 
 typedef struct {
-    FILE *origin;
     size_t pos;
     size_t len;
+    int line;
     TokenType tokenType;
 } Token;
 
@@ -73,8 +89,8 @@ int GetToken(DynamicArray *p_arr, Token *p_token, size_t index);
 
 /* lexer.c */
 
-#define ERR_LEXER_CANTFSCANFCHAR 301
+#define ERR_LEXER_CANTFSCANFCHAR 401
 
-int SliceToTokens(FILE *fr, DynamicArray *p_tokenArray);
+int SliceToTokens(SourceFile src, DynamicArray *p_tokenArray);
 
 #endif

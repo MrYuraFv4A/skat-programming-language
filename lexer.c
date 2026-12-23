@@ -3,7 +3,7 @@
 #include "skat.h"
 #include "msgs.h"
 
-int SliceToTokens(FILE *fr, DynamicArray *p_tokenArray) {
+int SliceToTokens(SourceFile src, DynamicArray *p_tokenArray) {
 /*
   char *curSym;
   if (!fscanf(fr, "%c", curSym)) {

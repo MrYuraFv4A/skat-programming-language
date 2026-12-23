@@ -3,10 +3,9 @@
 
 int GetToken(DynamicArray *p_arr, Token *p_token, size_t index) {
 
-    if (p_arr == NULL) {
-        fprintf(stderr, "Invalid pointer: %s\n", MSG_DYNAMICARRAY_INVPTR);
-        return ERR_DYNAMICARRAY_INVPTR;
-    }
+    int status = DynamicArrayArrNullCheck(p_arr);
+    if (status)
+        return status;
 
     if (p_token == NULL) {
         fprintf(stderr, "NULL ptr on p_token: %s\n", MSG_DYNAMICARRAY_INVPTR);

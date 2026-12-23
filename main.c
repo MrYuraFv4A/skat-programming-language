@@ -15,25 +15,26 @@ int main(int argc, char *argv[]) {
         return ERR_MAIN_INVARGC;
     }
 
-    FILE *fr = fopen(argv[1], "r");
-    if (fr == NULL) {
-        fprintf(stderr, "Failed opening the source-code file \"%s\": %s\n", argv[1], strerror(errno));
-        return ERR_MAIN_FAILEDFOPEN_FR;
-    }
+    int status = CODE_OK;
+
+    SourceFile src = {0};
+    if ((status = SourceFileLoad(&src, argv[1])))
+        goto cleanup;
     
     DynamicArray tokens = {0};
-    int signal = DynamicArrayConstruct(&tokens, sizeof(Token));
-    if (signal) {
-        fclose(fr);
-        return signal;
-    }
+    if ((status = DynamicArrayConstruct(&tokens, sizeof(Token))))
+        goto cleanup;
 
-    signal = SliceToTokens(fr, &tokens);
-    if (signal) goto cleanup;
+    if ((status = SliceToTokens(src, &tokens)))
+        goto cleanup;
     
 
 cleanup:
-    fclose(fr);
-    signal = DynamicArrayDeconstruct(&tokens);
-    return signal;
+    int statusSourceFileFree = SourceFileFree(&src);
+    if (statusSourceFileFree) fprintf(stderr, "DynamicArray deconstruction failed with code %d\n", statusSourceFileFree);
+
+    int statusDynamicArrayDeconstruct = DynamicArrayDeconstruct(&tokens);
+    if (statusDynamicArrayDeconstruct) fprintf(stderr, "DynamicArray deconstruction failed with code %d\n", statusDynamicArrayDeconstruct);
+    
+    return status;
 }
