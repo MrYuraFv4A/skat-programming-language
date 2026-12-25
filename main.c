@@ -24,17 +24,23 @@ int main(int argc, char *argv[]) {
     DynamicArray tokens = {0};
     if ((status = DynamicArrayConstruct(&tokens, sizeof(Token))))
         goto cleanup;
-
-    if ((status = SliceToTokens(src, &tokens)))
+    
+    DynamicArray sorbetErrors = {0};
+    if ((status = DynamicArrayConstruct(&sorbetErrors, sizeof(SorbetError))))
         goto cleanup;
+
+    if ((status = SliceToTokens(src, &tokens, &sorbetErrors))) {
+        SorbetListError(&sorbetErrors);
+        status = CODE_ERR;
+        goto cleanup;
+    }
     
 
 cleanup:
-    int statusSourceFileFree = SourceFileFree(&src);
-    if (statusSourceFileFree) fprintf(stderr, "DynamicArray deconstruction failed with code %d\n", statusSourceFileFree);
+    StatusPrint(status);
+    StatusPrint(SourceFileFree(&src));
+    StatusPrint(DynamicArrayDeconstruct(&tokens));
+    StatusPrint(DynamicArrayDeconstruct(&sorbetErrors));
 
-    int statusDynamicArrayDeconstruct = DynamicArrayDeconstruct(&tokens);
-    if (statusDynamicArrayDeconstruct) fprintf(stderr, "DynamicArray deconstruction failed with code %d\n", statusDynamicArrayDeconstruct);
-    
-    return status;
+    return CODE_OK;
 }
