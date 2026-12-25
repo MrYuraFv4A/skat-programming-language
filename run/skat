@@ -1,0 +1,3 @@
+gcc *.c *.h lib/*.c -fsanitize=address,undefined -Wall -Wextra -g -o output/sorbet
+
+./output/sorbet input/TEST_src.yisc
