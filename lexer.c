@@ -173,7 +173,7 @@ int SliceToTokens(SourceFile src, DynamicArray *p_tokenArray, DynamicArray *p_er
                 else if (*cur == '/') {
                         if ((status = HandleSlash(&cur, p_tokenArray, src.data, &line))) {
                                 SorbetError err = MakeError(status, cur - src.data, 1, line, &src);
-                                Append(p_errArray, &err);
+                                Append(p_errArray, &err); /* Это очень тупо надо исправить */
                         }
                 } else if (strchr(MATH_LOG_OPS, *cur)) {
                         if ((status = HandleMathLogOp(&cur, p_tokenArray, src.data))) {
