@@ -5,6 +5,7 @@ int GetToken(DynamicArray *p_arr, Token *p_token, size_t index) {
 
         int status = DynamicArrayArrNullCheck(p_arr);
         if (status)
+
                 return status;
 
         if (p_token == NULL)
@@ -23,9 +24,20 @@ Token MakeToken(size_t pos, size_t len, unsigned int line, TokenType tokenType) 
         return token;
 }
 
+int GetLastToken(DynamicArray *p_arr, Token *dest) {
+
+        int status = GetToken(p_arr, dest, p_arr->size - 1);
+        if (status)
+                return CODE_ERR;
+
+        return CODE_OK;
+}
+
 char *TokenTypeToString(TokenType tokenType) {
 
         switch (tokenType) {
+        case INVALID_TOKENTYPE:
+                return "INVALID_TOKENTYPE";
         case ID:
                 return "ID";
         case STRING:
@@ -39,7 +51,7 @@ char *TokenTypeToString(TokenType tokenType) {
         case MINUS:
                 return "MINUS";
         case MULTIPLY:
-                return "MULTYPLY";
+                return "MULTIPLY";
         case DIVIDE:
                 return "DIVIDE";
         case POWER:
@@ -82,7 +94,37 @@ char *TokenTypeToString(TokenType tokenType) {
                 return "FUNC";
         case VAR:
                 return "VAR";
+        case TILDA:
+                return "TILDA";
+        case DEREFERENCE:
+                return "DEREFERENCE";
+        case ADDRESS:
+                return "ADDRESS";
         default:
                 return "Unknown tokenType";
         }
+}
+
+int PrintToken(Token token) {
+        printf("Token: pos: %zu, len: %zu, line: %u, type: %s\n", token.pos, token.len, token.line,
+               TokenTypeToString(token.tokenType));
+        return CODE_OK;
+}
+
+int ListTokens(DynamicArray *p_arr) {
+
+        int status = DynamicArrayArrNullCheck(p_arr);
+        if (status)
+                return status;
+
+        Token token = {0};
+        for (size_t i = 0; i < p_arr->size && status == CODE_OK; i++) {
+                status = GetToken(p_arr, &token, i);
+                if (status)
+                        continue;
+
+                PrintToken(token);
+        }
+
+        return status;
 }

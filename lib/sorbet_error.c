@@ -9,8 +9,10 @@ char *SorbetErrorCodeToString(int code) {
                 return "Syntax error: multiline comment not closed";
         case ERR_LEXER_UNKNOWN_OP:
                 return "Syntax error: unknown operator";
+        case ERR_LEXER_TOOMANYDOTS:
+                return "Syntax error: too many dots";
         default:
-                return "Undefined error code";
+                return "Undefined sorbet-error code";
         }
 }
 
@@ -28,24 +30,33 @@ SorbetError MakeError(int code, size_t pos, size_t len, unsigned int line, Sourc
 }
 
 void PrintSorbetError(SorbetError err) {
-
         fprintf(stderr, "%s\n", err.msg);
-        fprintf(stderr, "In file %s on line: %u, Position: %zu, Length: %zu\n", err.file->path,
-                err.line, err.pos, err.len);
+        fprintf(stderr, "In file %s:%u:%zu\n%6u | ", err.file->path,
+                err.line, err.pos, err.line);
 
-        size_t i = err.pos;
-        for (; i > 0 && err.file->data[i] != '\n'; i--)
-                ;
+        size_t line_start = err.pos;
+        if (line_start > 0 && err.file->data[line_start] == '\n') {
+                line_start--;
+        }
 
-        for (; err.file->data[i] != '\0' && err.file->data[i] != '\n'; i++)
+        while (line_start > 0 && err.file->data[line_start - 1] != '\n') {
+                line_start--;
+        }
+
+        for (size_t i = line_start; err.file->data[i] != '\0' && err.file->data[i] != '\n'; i++) {
                 fputc(err.file->data[i], stderr);
+        }
 
-        for (; i < err.pos; ++i)
-                fprintf(stderr, " ");
+        fprintf(stderr, "\n%8c ", '|');
+
+        for (size_t i = line_start; i < err.pos; ++i) {
+                fputc(err.file->data[i] == '\t' ? '\t' : ' ', stderr);
+        }
 
         fprintf(stderr, "^");
-        for (size_t i = 0; i < err.len; ++i)
+        for (size_t i = 1; i < err.len; ++i) {
                 fprintf(stderr, "~");
+        }
 
         fprintf(stderr, "\n");
 }
@@ -78,7 +89,9 @@ int SorbetListError(DynamicArray *p_arr) {
                 if ((status = GetError(p_arr, &err, i)))
                         continue;
 
+                fprintf(stderr, "Error %zu:\n", i + 1);
                 PrintSorbetError(err);
+                fprintf(stderr, "\n");
         }
 
         return status;

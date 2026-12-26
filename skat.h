@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#define CODE_WRONGWAY -2
 #define CODE_ERR -1
 #define CODE_OK 0
 
@@ -26,6 +27,7 @@ typedef struct {
 
 int SourceFileLoad(SourceFile *p_src, const char *path);
 int SourceFileFree(SourceFile *p_src);
+int SourceFileConstruct(SourceFile **p2_src, const char *path);
 
 /* dynamic_array.c */
 
@@ -71,6 +73,8 @@ int SorbetListError(DynamicArray *p_arr);
 #define ERR_DYNAMICARRAY_INVELEMSIZE 405
 
 typedef enum {
+        INVALID_TOKENTYPE,
+
         ID,
 
         STRING,
@@ -83,6 +87,9 @@ typedef enum {
         MULTIPLY,
         DIVIDE,
         POWER,
+
+        INCREMENT,
+        DECREMENT,
 
         ASSIGNMENT,
         PLUS_ASSIGNMENT,
@@ -98,6 +105,10 @@ typedef enum {
         SMALLER_OR_EQUAL,
 
         COLON,
+        TILDA,
+
+        ARROW_LEFT,
+        ARROW_RIGHT,
 
         BRACE_L,
         BRACE_R,
@@ -105,6 +116,9 @@ typedef enum {
         PARENT_R,
 
         CALL,
+
+        DEREFERENCE,
+        ADDRESS,
 
         FUNC,
         VAR,
@@ -119,7 +133,9 @@ typedef struct {
 
 int GetToken(DynamicArray *p_arr, Token *p_token, size_t index);
 Token MakeToken(size_t pos, size_t len, unsigned int line, TokenType tokenType);
+int GetLastToken(DynamicArray *p_arr, Token *dest);
 char *TokenTypeToString(TokenType tokenType);
+int ListTokens(DynamicArray *p_tokenArray);
 
 /* lexer.c */
 
@@ -127,6 +143,6 @@ char *TokenTypeToString(TokenType tokenType);
 #define ERR_LEXER_UNKNOWN_OP 502
 #define ERR_LEXER_TOOMANYDOTS 503
 
-int SliceToTokens(SourceFile src, DynamicArray *p_tokenArray, DynamicArray *p_errArray);
+int SliceToTokens(SourceFile *p_src, DynamicArray *p_tokenArray, DynamicArray *p_errArray);
 
 #endif
