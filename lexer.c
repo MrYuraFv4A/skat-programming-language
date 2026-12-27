@@ -1,12 +1,13 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-#include "msgs.h"
 #include "skat.h"
 
-#define OPS "+-*=><~$:^%&|"
+#define OPS "+-*=><~$:^%&|.,"
 #define DIGITS "0123456789."
 #define PARENTHESES "()[]{}"
+#define DISALLOWED_IN_ID "'\"`\\/\" \t"
 
 void HandleSingleLineComment(char **cur) {
 
@@ -32,8 +33,10 @@ int HandleMultiLineComment(char **cur, unsigned int *p_line) {
         if (status)
                 return status;
 
-        if (!(**cur == '*' && (*cur)[1] == '/'))
+        if (!(**cur == '*' && (*cur)[1] == '/')) {
+                ++*cur;
                 return ERR_LEXER_MULTILINE_COMMENT_NOT_CLOSED;
+        }
 
         ++*cur;
 
@@ -85,6 +88,30 @@ int HandleSingleCharOp(char **cur, Token *p_token) {
 
         case '~':
                 p_token->tokenType = TILDA;
+                break;
+
+        case '&':
+                p_token->tokenType = AND;
+                break;
+
+        case '|':
+                p_token->tokenType = OR;
+                break;
+
+        case '!':
+                p_token->tokenType = NOT;
+                break;
+
+        case '@':
+                p_token->tokenType = OTHER;
+                break;
+
+        case '.':
+                p_token->tokenType = ACCESS;
+                break;
+
+        case ',':
+                p_token->tokenType = ENUM_DIVIDER;
                 break;
 
         default:
@@ -152,37 +179,73 @@ int HandleMathLogOp(char **cur, DynamicArray *p_tokenArray, char *data, unsigned
         return status;
 }
 
-int HandleSlash(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int *line) {
+int HandleSlash(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int *p_line) {
 
         if ((*cur)[1] == '/') {
                 HandleSingleLineComment(cur);
-                *line += **cur == '\n';
+                *p_line += **cur == '\n';
         } else if ((*cur)[1] == '*') {
-                int status = HandleMultiLineComment(cur, line);
+                int status = HandleMultiLineComment(cur, p_line);
                 if (status)
                         return status;
         } else if ((*cur)[1] == '=') {
-                Token token = MakeToken(*cur - data, 1, *line, DIVIDE_ASSIGNMENT);
+                Token token = MakeToken(*cur - data, 1, *p_line, DIVIDE_ASSIGNMENT);
                 Append(p_tokenArray, &token);
                 ++*cur;
         } else {
-                Token token = MakeToken(*cur - data, 1, *line, DIVIDE);
+                Token token = MakeToken(*cur - data, 1, *p_line, DIVIDE);
                 Append(p_tokenArray, &token);
         }
         return CODE_OK;
 }
 
+int HandleParentheses(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int line) {
+
+        int tokenType;
+        switch (**cur) {
+        case '(':
+                tokenType = PARENT_L;
+                break;
+
+        case ')':
+                tokenType = PARENT_R;
+                break;
+
+        case '[':
+                tokenType = BRACE_L;
+                break;
+
+        case ']':
+                tokenType = BRACE_R;
+                break;
+
+        case '{':
+                tokenType = CURLY_L;
+                break;
+
+        case '}':
+                tokenType = CURLY_R;
+                break;
+
+        default:
+                return CODE_ERR;
+        }
+
+        Token token = MakeToken(*cur - data, 1, line, tokenType);
+        int status = Append(p_tokenArray, &token);
+
+        return status;
+}
+
 int HandleDigits(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int line) {
 
-        size_t len = 1;
+        size_t len = 0;
         unsigned int dotCount = 0;
         while (strchr(DIGITS, **cur)) {
                 dotCount += **cur == '.';
                 ++*cur;
                 len++;
         }
-
-        int status = CODE_OK;
         Token token = {0};
         token.pos = *cur - data - len;
         token.len = len;
@@ -193,9 +256,132 @@ int HandleDigits(char **cur, DynamicArray *p_tokenArray, char *data, unsigned in
         else if (dotCount == 0)
                 token.tokenType = INT;
         else
-                status = ERR_LEXER_TOOMANYDOTS;
+                return ERR_LEXER_TOOMANYDOTS;
 
-        Append(p_tokenArray, &token);
+        int status = Append(p_tokenArray, &token);
+
+        return status;
+}
+
+int HandleString(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int *p_line) {
+
+        ++*cur;
+        size_t len = 0; /* quotes included */
+
+        while (**cur != '\0' && **cur != '"') {
+                *p_line += **cur == '\n';
+                len++;
+                ++*cur;
+        }
+
+        if (**cur != '"')
+                return ERR_LEXER_STRING_NOT_CLOSED;
+
+        Token token = {0};
+        token.pos = *cur - data - len;
+        token.len = len;
+        token.line = *p_line;
+        token.tokenType = STRING;
+
+        int status = Append(p_tokenArray, &token);
+
+        return status;
+}
+
+int GetTokenTypeFromId(char *data, Token *p_token) {
+
+        char *value = MallocTokenValue(*p_token, data);
+        if (value == NULL)
+                return CODE_ERR;
+
+        if (p_token->len == 3 && strncmp("new", value, p_token->len) == 0)
+                p_token->tokenType = VAR;
+        else if (p_token->len == 4 && strncmp("link", value, p_token->len) == 0)
+                p_token->tokenType = LINK;
+        else if (p_token->len == 9 && strncmp("determine", value, p_token->len) == 0)
+                p_token->tokenType = DETERMINE;
+        else if (p_token->len == 8 && strncmp("override", value, p_token->len) == 0)
+                p_token->tokenType = OVERRIDE;
+        else if (p_token->len == 7 && strncmp("virtual", value, p_token->len) == 0)
+                p_token->tokenType = VIRTUAL;
+        else if (p_token->len == 6 && strncmp("public", value, p_token->len) == 0)
+                p_token->tokenType = PUBLIC;
+        else if (p_token->len == 5 && strncmp("class", value, p_token->len) == 0)
+                p_token->tokenType = CLASS;
+        else if (p_token->len == 4 && strncmp("enum", value, p_token->len) == 0)
+                p_token->tokenType = ENUM;
+        else if (p_token->len == 3 && strncmp("mod", value, p_token->len) == 0)
+                p_token->tokenType = MOD;
+        else if (p_token->len == 3 && strncmp("cmp", value, p_token->len) == 0)
+                p_token->tokenType = CMP;
+        else if (p_token->len == 3 && strncmp("xor", value, p_token->len) == 0)
+                p_token->tokenType = XOR;
+        else if (p_token->len == 4 && strncmp("null", value, p_token->len) == 0)
+                p_token->tokenType = LITERALLY_NULL;
+        else if (p_token->len == 6 && strncmp("return", value, p_token->len) == 0)
+                p_token->tokenType = RETURN;
+
+        else if (p_token->len == 4 && strncmp("int8", value, p_token->len) == 0)
+                p_token->tokenType = INT8_TYPE;
+        else if (p_token->len == 5 && strncmp("int32", value, p_token->len) == 0)
+                p_token->tokenType = INT32_TYPE;
+        else if (p_token->len == 5 && strncmp("int64", value, p_token->len) == 0)
+                p_token->tokenType = INT64_TYPE;
+        else if (p_token->len == 5 && strncmp("uint8", value, p_token->len) == 0)
+                p_token->tokenType = UINT8_TYPE;
+        else if (p_token->len == 6 && strncmp("uint32", value, p_token->len) == 0)
+                p_token->tokenType = UINT32_TYPE;
+        else if (p_token->len == 6 && strncmp("uint64", value, p_token->len) == 0)
+                p_token->tokenType = UINT64_TYPE;
+        else if (p_token->len == 7 && strncmp("float32", value, p_token->len) == 0)
+                p_token->tokenType = FLOAT32_TYPE;
+        else if (p_token->len == 7 && strncmp("float64", value, p_token->len) == 0)
+                p_token->tokenType = FLOAT64_TYPE;
+        else if (p_token->len == 4 && strncmp("char", value, p_token->len) == 0)
+                p_token->tokenType = CHAR_TYPE;
+        else if (p_token->len == 6 && strncmp("kleene", value, p_token->len) == 0)
+                p_token->tokenType = KLEENE_TYPE;
+
+        else if (p_token->len == 2 && strncmp("if", value, p_token->len) == 0)
+                p_token->tokenType = IF;
+        else if (p_token->len == 4 && strncmp("else", value, p_token->len) == 0)
+                p_token->tokenType = ELSE;
+        else if (p_token->len == 7 && strncmp("default", value, p_token->len) == 0)
+                p_token->tokenType = DEFAULT;
+
+        else
+                p_token->tokenType = ID;
+
+        free(value);
+        value = NULL;
+
+        return CODE_OK;
+}
+
+int HandleId(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int line) {
+
+        size_t len = 0;
+
+        while (!(**cur == '\0' || **cur == '\n') &&
+               !(strchr(PARENTHESES, **cur) || strchr(OPS, **cur) || strchr(DISALLOWED_IN_ID, **cur))) {
+                len++;
+                ++*cur;
+        }
+
+        Token token = {0};
+        token.pos = *cur - data - len;
+        token.len = len;
+        token.line = line;
+
+        --*cur;
+
+        int status = GetTokenTypeFromId(data, &token);
+        if (status)
+                return status;
+
+        status = Append(p_tokenArray, &token);
+
+        printf("%s %zu\n", TokenTypeToString(token.tokenType), *cur - data);
 
         return status;
 }
@@ -216,42 +402,38 @@ int Handle(SourceFile *p_src, DynamicArray *p_tokenArray, char **cur, unsigned i
                 status = HandleMathLogOp(cur, p_tokenArray, p_src->data, *p_line);
                 if (status)
                         return status;
+        } else if (strchr(PARENTHESES, **cur)) {
+                status = HandleParentheses(cur, p_tokenArray, p_src->data, *p_line);
+                if (status)
+                        return status;
         } else if (strchr(DIGITS, **cur)) {
                 status = HandleDigits(cur, p_tokenArray, p_src->data, *p_line);
                 if (status)
                         return status;
-        } else if (**cur == '"' || **cur == '\'') {
-                /* strings */
+        } else if (**cur == '"') {
+                status = HandleString(cur, p_tokenArray, p_src->data, p_line);
+                if (status)
+                        return status;
         } else {
-                /* ids */
+                status = HandleId(cur, p_tokenArray, p_src->data, *p_line);
+                if (status)
+                        return status;
         }
 
         return status;
 }
 
-int OnSyntaxError(SourceFile *p_src, DynamicArray *p_tokenArray, DynamicArray *p_errArray,
-                  int statusIn, char *startChar, unsigned int *p_line, unsigned int startLine) {
+int OnSyntaxError(SourceFile *p_src, DynamicArray *p_errArray,
+                  int statusIn, char *startChar, unsigned int line,
+                  char *cur) {
 
-        int len = 0;
-        Token token = {0};
+        size_t len = cur - startChar;
         size_t pos = 0;
-        int status = GetLastToken(p_tokenArray, &token);
-        if (status)
-                return status;
-
-        if (statusIn == ERR_LEXER_MULTILINE_COMMENT_NOT_CLOSED) {
-                pos = startChar - p_src->data;
-                *p_line = startLine;
-                len = 2;
-                goto append_error;
-        }
 
         pos = startChar - p_src->data;
-        len = token.len;
 
-append_error:
-        SorbetError err = MakeError(statusIn, pos, len, *p_line, p_src);
-        Append(p_errArray, &err);
+        SorbetError err = MakeError(statusIn, pos, len, line, p_src);
+        int status = Append(p_errArray, &err);
         return status;
 }
 
@@ -275,8 +457,8 @@ int SliceToTokens(SourceFile *p_src, DynamicArray *p_tokenArray, DynamicArray *p
                 status = Handle(p_src, p_tokenArray, &cur, &line);
                 if (status) {
                         errorOccurred = true;
-                        status = OnSyntaxError(p_src, p_tokenArray, p_errArray, status,
-                                               startChar, &line, startLine);
+                        status = OnSyntaxError(p_src, p_errArray, status,
+                                               startChar, startLine, cur);
                 }
 
                 cur++;

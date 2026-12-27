@@ -88,6 +88,8 @@ typedef enum {
         DIVIDE,
         POWER,
 
+        MOD,
+
         INCREMENT,
         DECREMENT,
 
@@ -103,6 +105,13 @@ typedef enum {
         EQUAL,
         BIGGER_OR_EQUAL,
         SMALLER_OR_EQUAL,
+        CMP,
+
+        AND,
+        OR,
+        NOT,
+        XOR,
+        OTHER,
 
         COLON,
         TILDA,
@@ -110,18 +119,51 @@ typedef enum {
         ARROW_LEFT,
         ARROW_RIGHT,
 
-        BRACE_L,
-        BRACE_R,
-        PARENT_L,
+        PARENT_L, //(
         PARENT_R,
+        BRACE_L, //[
+        BRACE_R,
+        CURLY_L, //{
+        CURLY_R,
 
         CALL,
+
+        CLASS,
 
         DEREFERENCE,
         ADDRESS,
 
-        FUNC,
+        DETERMINE,
+        OVERRIDE,
+        VIRTUAL,
+
         VAR,
+        LINK,
+
+        PUBLIC,
+
+        ACCESS,
+        ENUM_DIVIDER,
+
+        ENUM,
+
+        LITERALLY_NULL,
+        RETURN,
+
+        INT8_TYPE,
+        INT32_TYPE,
+        INT64_TYPE,
+        UINT8_TYPE,
+        UINT32_TYPE,
+        UINT64_TYPE,
+        FLOAT32_TYPE,
+        FLOAT64_TYPE,
+        CHAR_TYPE,
+        KLEENE_TYPE,
+
+        IF,
+        ELSE,
+        DEFAULT,
 } TokenType;
 
 typedef struct {
@@ -135,13 +177,15 @@ int GetToken(DynamicArray *p_arr, Token *p_token, size_t index);
 Token MakeToken(size_t pos, size_t len, unsigned int line, TokenType tokenType);
 int GetLastToken(DynamicArray *p_arr, Token *dest);
 char *TokenTypeToString(TokenType tokenType);
-int ListTokens(DynamicArray *p_tokenArray);
+int ListTokens(DynamicArray *p_arr, char *data);
+char *MallocTokenValue(Token token, char *data);
 
 /* lexer.c */
 
 #define ERR_LEXER_MULTILINE_COMMENT_NOT_CLOSED 501
 #define ERR_LEXER_UNKNOWN_OP 502
 #define ERR_LEXER_TOOMANYDOTS 503
+#define ERR_LEXER_STRING_NOT_CLOSED 504
 
 int SliceToTokens(SourceFile *p_src, DynamicArray *p_tokenArray, DynamicArray *p_errArray);
 

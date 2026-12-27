@@ -1,4 +1,6 @@
-#include "msgs.h"
+#include <stdlib.h>
+#include <string.h>
+
 #include "skat.h"
 
 int GetToken(DynamicArray *p_arr, Token *p_token, size_t index) {
@@ -90,28 +92,109 @@ char *TokenTypeToString(TokenType tokenType) {
                 return "PARENT_R";
         case CALL:
                 return "CALL";
-        case FUNC:
-                return "FUNC";
+        case DETERMINE:
+                return "DETERMINE";
+        case OVERRIDE:
+                return "OVERRIDE";
+        case VIRTUAL:
+                return "VIRTUAL";
         case VAR:
                 return "VAR";
+        case MOD:
+                return "MOD";
+        case AND:
+                return "AND";
+        case OR:
+                return "OR";
+        case NOT:
+                return "NOT";
+        case XOR:
+                return "XOR";
+        case CMP:
+                return "CMP";
+        case LINK:
+                return "LINK";
+        case OTHER:
+                return "OTHER";
+        case PUBLIC:
+                return "PUBLIC";
+        case ENUM:
+                return "ENUM";
         case TILDA:
                 return "TILDA";
         case DEREFERENCE:
                 return "DEREFERENCE";
         case ADDRESS:
                 return "ADDRESS";
+        case CLASS:
+                return "CLASS";
+        case LITERALLY_NULL:
+                return "NULL";
+        case RETURN:
+                return "RETURN";
+        case INT8_TYPE:
+                return "INT8_TYPE";
+        case INT32_TYPE:
+                return "INT32_TYPE";
+        case INT64_TYPE:
+                return "INT64_TYPE";
+        case UINT8_TYPE:
+                return "UINT8_TYPE";
+        case UINT32_TYPE:
+                return "UINT32_TYPE";
+        case UINT64_TYPE:
+                return "UINT64_TYPE";
+        case FLOAT32_TYPE:
+                return "FLOAT32_TYPE";
+        case FLOAT64_TYPE:
+                return "FLOAT64_TYPE";
+        case CHAR_TYPE:
+                return "CHAR_TYPE";
+        case KLEENE_TYPE:
+                return "KLEENE_TYPE";
+        case CURLY_L:
+                return "CURLY_L";
+        case CURLY_R:
+                return "CURLY_R";
+        case IF:
+                return "IF";
+        case ELSE:
+                return "ELSE";
+        case DEFAULT:
+                return "DEFAULT";
         default:
                 return "Unknown tokenType";
         }
 }
 
-int PrintToken(Token token) {
-        printf("Token: pos: %zu, len: %zu, line: %u, type: %s\n", token.pos, token.len, token.line,
+char *MallocTokenValue(Token token, char *data) {
+
+        char *value = malloc(token.len + 1);
+        if (value == NULL) {
+                perror("malloc");
+                return NULL;
+        }
+
+        value[token.len] = '\0';
+        memcpy(value, data + token.pos, token.len);
+
+        return value;
+}
+
+int PrintToken(Token token, char *data) {
+
+        char *value = MallocTokenValue(token, data);
+        printf("%16s", value);
+        printf(" | pos: %4zu | len: %2zu | line: %3u | type: %s\n", token.pos, token.len, token.line,
                TokenTypeToString(token.tokenType));
+
+        free(value);
+        value = NULL;
+
         return CODE_OK;
 }
 
-int ListTokens(DynamicArray *p_arr) {
+int ListTokens(DynamicArray *p_arr, char *data) {
 
         int status = DynamicArrayArrNullCheck(p_arr);
         if (status)
@@ -123,7 +206,7 @@ int ListTokens(DynamicArray *p_arr) {
                 if (status)
                         continue;
 
-                PrintToken(token);
+                PrintToken(token, data);
         }
 
         return status;

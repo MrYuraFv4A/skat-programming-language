@@ -1,24 +1,8 @@
-/* Yura is X-trimly cool */
-/*
- * Пока что Yura is super cool
- */
+connect bassic
 
-// One-line comment (I don't very like them, to be honest)
+determine Main() : int32 {
 
-/*
-        It's muliline-comment nesting!
-        /* Amazing */
-*/
-
-+-*/+=-=*=/=%~~
-
-some text 21.4.356
-/* started here
-
-/*
-324....
-
-//  ^ptr => value
-// i mod ( %arr[end] - %arr[start] )
-
-*/
+        new msg : char[] = "hello world"
+        bassic$Echo msg
+        return 0
+}

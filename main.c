@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
                 goto cleanup;
         }
 
-        ListTokens(&tokens);
+        ListTokens(&tokens, p_src->data);
 
 cleanup:
         StatusPrint(status);

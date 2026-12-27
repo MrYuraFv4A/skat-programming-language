@@ -6,11 +6,13 @@
 char *SorbetErrorCodeToString(int code) {
         switch (code) {
         case ERR_LEXER_MULTILINE_COMMENT_NOT_CLOSED:
-                return "Syntax error: multiline comment not closed";
+                return "Syntax error: multiline comment is not closed";
         case ERR_LEXER_UNKNOWN_OP:
                 return "Syntax error: unknown operator";
         case ERR_LEXER_TOOMANYDOTS:
-                return "Syntax error: too many dots";
+                return "Syntax error: too many dots in float number";
+        case ERR_LEXER_STRING_NOT_CLOSED:
+                return "Syntax error: string is not closed";
         default:
                 return "Undefined sorbet-error code";
         }
@@ -54,7 +56,10 @@ void PrintSorbetError(SorbetError err) {
         }
 
         fprintf(stderr, "^");
-        for (size_t i = 1; i < err.len; ++i) {
+        for (size_t i = 1; i < err.len &&
+                           !(err.file->data[err.pos + i] == '\0' ||
+                             err.file->data[err.pos + i] == '\n');
+             i++) {
                 fprintf(stderr, "~");
         }
 

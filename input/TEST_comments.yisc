@@ -1,0 +1,22 @@
+/* Yura is X-trimly cool */
+/*
+ * Пока что Yura is super cool
+ */
+
+// One-line comment (I don't very like them, to be honest)
+
+/*
+        It's muliline-comment nesting!
+        /* Amazing */
+*/
+
+
+
+
+/*
+324....
+
+//  ^ptr => value
+// i mod ( %arr[end] - %arr[start] )
+
+*/
