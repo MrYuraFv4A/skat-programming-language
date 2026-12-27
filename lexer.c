@@ -266,7 +266,7 @@ int HandleDigits(char **cur, DynamicArray *p_tokenArray, char *data, unsigned in
 int HandleString(char **cur, DynamicArray *p_tokenArray, char *data, unsigned int *p_line) {
 
         ++*cur;
-        size_t len = 0; /* quotes included */
+        size_t len = 0;
 
         while (**cur != '\0' && **cur != '"') {
                 *p_line += **cur == '\n';
