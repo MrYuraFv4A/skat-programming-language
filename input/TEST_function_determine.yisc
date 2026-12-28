@@ -1,0 +1,51 @@
+connect bassic
+
+/*
+
+    Array
+    |- len
+    |- type
+    |- %firstEl
+
+*/
+
+determine GetArray (elem1, elem2, elem3 : int32) : int32[3] {
+    
+    new value[3] : int32 = {elem1, elem2, elem3};
+    return value;
+}
+
+/*
+
+    type[len1][len2]...[len]
+
+    new a : int32[i][j][k];
+
+    a[10][2][3] = a[i * 10 + j * 2 + k * 3]
+    a[2][10][3] = a[i * 2 + j * 10 + k * 3]
+
+    Array (Node)
+    |-  i
+    |-  Array (Node)
+    |   |-  j
+    |   |-  Array (Node)
+    |   |   |- k
+    |   |   |- LEAF (INT32 token)
+    
+    /*
+
+        int32[3]
+
+        Array (Node)
+        |- Node elType = LEAF (INT32 token)
+        |- Token len = INT 3
+
+    */
+
+    type (4 tokens)
+    |- INT32 int32
+    |- BRACE_L [
+    |- INT 3
+    |- BRACE_R ]
+
+*/

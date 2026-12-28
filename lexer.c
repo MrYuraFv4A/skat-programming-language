@@ -465,7 +465,7 @@ int SliceToTokens(SourceFile *p_src, DynamicArray *p_tokenArray, DynamicArray *p
         }
 
         if (status)
-                return status;
+                return status;Я
 
         if (errorOccurred)
                 return CODE_ERR;

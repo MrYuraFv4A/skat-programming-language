@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#include "node.h"
+
 #define CODE_WRONGWAY -2
 #define CODE_ERR -1
 #define CODE_OK 0
@@ -188,5 +190,13 @@ char *MallocTokenValue(Token token, char *data);
 #define ERR_LEXER_STRING_NOT_CLOSED 504
 
 int SliceToTokens(SourceFile *p_src, DynamicArray *p_tokenArray, DynamicArray *p_errArray);
+
+/* linked_array.c */
+
+typedef struct {
+        NodeArrayElement *next;
+        NodeArrayElement *next;
+        Node *value;
+} NodeArrayElement; // do I really need it?
 
 #endif
